@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Edra Logs Watcher</title>
+</head>
+
+<body>
+	<div id="status">connecting..</div>
+	<ol id="logs"></ol>
+
+	<script>
+		const eventSource = new EventSource("/logs/subscribe");
+		const logsEl = document.getElementById('logs');
+		const statusEl = document.getElementById('status');
+
+		function addLogLines(lines) {
+			lines.forEach(function (line) {
+				const li = document.createElement('li');
+				li.textContent = line;
+				logsEl.appendChild(li);
+			});
+			window.scrollTo(0, document.body.scrollHeight);
+		}
+
+		eventSource.addEventListener('init', function (e) {
+			addLogLines(JSON.parse(e.data).lines);
+			statusEl.textContent = 'connected';
+		});
+
+		eventSource.addEventListener('update', function (e) {
+			addLogLines(JSON.parse(e.data).lines);
+		});
+
+		eventSource.addEventListener('heartbeat', function (e) {
+			console.log('heartbeat');
+		});
+
+		eventSource.onerror = function () {
+			statusEl.textContent = 'reconnecting...';
+		};
+	</script>
+</body>
+
+</html>
